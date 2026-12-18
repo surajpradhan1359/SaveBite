@@ -4,7 +4,7 @@ export function Footer() {
   return (
     <div>
     <footer className="bg-white border-t border-gray-200 px-4 py-16 text-xs text-gray-600 font-sans w-full">
-      <div className="max-w-[1200px] mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
         
         <div>
           <div className="flex items-center gap-2 font-bold text-gray-900 mb-3">

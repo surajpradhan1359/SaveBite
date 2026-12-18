@@ -20,8 +20,6 @@ const Mainroute = () => {
     )
 }
 
-// /,/find-deals,/how-it-works,/for-partners,/login
-
 export const router = createBrowserRouter([{
     path: '/',
     element: <Mainroute />,

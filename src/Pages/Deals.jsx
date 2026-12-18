@@ -1,45 +1,77 @@
+import { useState } from "react";
+import { featureDeals } from "../../data.js";
+import { Card } from "../components/Card.jsx";
 
 export const Deals = () => {
-    return(
-         <div className="text-center py-10 font-sans">
-            <h2 className="text-2xl font-bold mb-6 text-gray-800">Choose Menu</h2>
-            <div className="flex justify-center gap-x-14 mt-4">
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#ff9307] flex items-center justify-center text-2xl text-white">
-                      <i class="fa-solid fa-utensils"></i>  
+    const [searchTerm, setSearchTerm] = useState("");
+    const [sortOrder, setSortOrder] = useState("");
+
+    const matchingDeals = featureDeals.filter((deal) => {
+        const searchText = `${deal.dishName} ${deal.restaurantName}`.toLowerCase();
+        return searchText.includes(searchTerm.trim().toLowerCase());
+    });
+
+    const sortedDeals = [...matchingDeals];
+    if (sortOrder === "price-low-high") {
+        sortedDeals.sort((a, b) => {
+            const priceA = a.price * (1 - a.discountPercentage / 100);
+            const priceB = b.price * (1 - b.discountPercentage / 100);
+            return priceA - priceB;
+        });
+    } else if (sortOrder === "price-high-low") {
+        sortedDeals.sort((a, b) => {
+            const priceA = a.price * (1 - a.discountPercentage / 100);
+            const priceB = b.price * (1 - b.discountPercentage / 100);
+            return priceB - priceA;
+        });
+    }
+
+    return (
+        <div className="max-w-7xl mx-auto my-10 px-4 sm:px-6 lg:px-0">
+            <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-6 items-start">
+                <aside className="rounded-xl border border-gray-200 bg-white p-4 sm:p-6 shadow-sm">
+                    <h2 className="text-xl font-bold mb-5 text-gray-800">Filters</h2>
+                    <div className="mb-5">
+                        <label htmlFor="deal-search" className="block text-sm font-medium text-gray-700 mb-2">
+                            Search deals
+                        </label>
+                        <input
+                            id="deal-search"
+                            type="search"
+                            value={searchTerm}
+                            onChange={(event) => setSearchTerm(event.target.value)}
+                            placeholder="Dish or restaurant"
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20"
+                        />
                     </div>
-                    <p className="text-xs mt-2">Restaurants</p>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#da18a6] flex items-center justify-center text-2xl text-white">
-                       <i class="fa-solid fa-cake-candles"></i> 
+                    <div>
+                        <label htmlFor="deal-sort" className="block text-sm font-medium text-gray-700 mb-2">
+                            Sort by price
+                        </label>
+                        <select
+                            id="deal-sort"
+                            value={sortOrder}
+                            onChange={(event) => setSortOrder(event.target.value)}
+                            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-green-600 focus:outline-none focus:ring-2 focus:ring-green-600/20"
+                        >
+                            <option value="">Recommended</option>
+                            <option value="price-low-high">Price: Low to High</option>
+                            <option value="price-high-low">Price: High to Low</option>
+                        </select>
                     </div>
-                    <p className="text-xs mt-2">Bakeries</p>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#5c3707] flex items-center justify-center text-2xl text-white">
-                    <i class="fa-solid fa-mug-hot"></i>
-                    </div>
-                    <p className="text-xs mt-2">Cafes</p>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#3CB371] flex items-center justify-center text-2xl text-white">
-                        <i class="fa-solid fa-basket-shopping"></i>
-                    </div>
-                    <p className="text-xs mt-2">Groceries</p>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#1E90FF] flex items-center justify-center text-2xl text-white">
-                        <i className="fa-solid fa-arrow-trend-down"></i>
-                    </div>
-                    <p className="text-xs mt-2">Combos</p>
-                </div>
-                <div className="flex flex-col items-center">
-                    <div className="w-[60px] h-[60px] rounded-full bg-[#FFD700] flex items-center justify-center text-2xl text-white">
-                        <i class="fa-regular fa-star"></i>
-                    </div>
-                    <p className="text-xs mt-2">Favorites</p>
-                </div>
+                </aside>
+                <section className="min-w-0">
+                    <h2 className="text-2xl font-bold mb-6 text-gray-800">Featured Deals</h2>
+                    {sortedDeals.length > 0 ? (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                            {sortedDeals.map((deal) => (
+                                <Card key={deal.id} data={deal} />
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="text-gray-600">No deals match your search.</p>
+                    )}
+                </section>
             </div>
         </div>
     )
