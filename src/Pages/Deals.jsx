@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { featureDeals } from "../../data.js";
 import { Card } from "../components/Card.jsx";
+import { Pagation } from "../components/Pagation.jsx";
+
+const dealsPerPage = Math.ceil(featureDeals.length / 5);
 
 export const Deals = () => {
     const [searchTerm, setSearchTerm] = useState("");
     const [sortOrder, setSortOrder] = useState("");
+    const [currentPage, setCurrentPage] = useState(1);
 
     const matchingDeals = featureDeals.filter((deal) => {
         const searchText = `${deal.dishName} ${deal.restaurantName}`.toLowerCase();
@@ -12,6 +16,9 @@ export const Deals = () => {
     });
 
     const sortedDeals = [...matchingDeals];
+
+    console.log(sortedDeals)
+
     if (sortOrder === "price-low-high") {
         sortedDeals.sort((a, b) => {
             const priceA = a.price * (1 - a.discountPercentage / 100);
@@ -26,6 +33,10 @@ export const Deals = () => {
         });
     }
 
+    const paginatedDeals = sortedDeals.length === 100
+        ? sortedDeals.slice((currentPage - 1) * dealsPerPage, currentPage * dealsPerPage)
+        : sortedDeals;
+        
     return (
         <div className="max-w-7xl mx-auto my-10 px-4 sm:px-6 lg:px-0">
             <div className="grid grid-cols-1 lg:grid-cols-[16rem_minmax(0,1fr)] gap-6 items-start">
@@ -64,12 +75,15 @@ export const Deals = () => {
                     <h2 className="text-2xl font-bold mb-6 text-gray-800">Featured Deals</h2>
                     {sortedDeals.length > 0 ? (
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                            {sortedDeals.map((deal) => (
+                            {paginatedDeals.map((deal) => (
                                 <Card key={deal.id} data={deal} />
                             ))}
                         </div>
                     ) : (
                         <p className="text-gray-600">No deals match your search.</p>
+                    )}
+                    {sortedDeals.length > 0 && (
+                        <Pagation currentPage={currentPage} onPageChange={setCurrentPage} />
                     )}
                 </section>
             </div>
